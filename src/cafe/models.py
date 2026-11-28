@@ -41,6 +41,8 @@ class Pedido(models.Model):
     ]
 
     cliente = models.ForeignKey(Cliente, on_delete=models.PROTECT, related_name='pedidos')
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, null=True, blank=True)
+    cantidad = models.PositiveIntegerField(default=1)
     fecha = models.DateTimeField(auto_now_add=True)
     estado = models.CharField(max_length=10, choices=ESTADOS, default='PENDIENTE')
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)

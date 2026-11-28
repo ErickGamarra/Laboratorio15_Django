@@ -1,8 +1,8 @@
-from rest_framework import viewsets
+from rest_framework import mixins, viewsets
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 
 from .models import Pedido, Producto
-from .serializers import PedidoSerializer, ProductoSerializer
+from .serializers import PedidoCrearSerializer, PedidoSerializer, ProductoSerializer
 
 
 class ProductoViewSet(viewsets.ModelViewSet):
@@ -16,10 +16,14 @@ class ProductoViewSet(viewsets.ModelViewSet):
         return [IsAdminUser()]
 
 
-class PedidoViewSet(viewsets.ReadOnlyModelViewSet):
-    """Pedidos: cada cliente ve solo los suyos; el administrador ve todos."""
-    serializer_class = PedidoSerializer
+class PedidoViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
+    """Pedidos: cada cliente ve y crea solo los suyos; el administrador ve todos."""
     permission_classes = [IsAuthenticated]
+
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return PedidoCrearSerializer
+        return PedidoSerializer
 
     def get_queryset(self):
         qs = Pedido.objects.select_related('cliente')

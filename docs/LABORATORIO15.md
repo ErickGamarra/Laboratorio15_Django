@@ -82,3 +82,19 @@ Los tokens se guardan en la tabla `authtoken_token` (`key`, `created`, `user_id`
 | Ver pedido de otro cliente (3) | 401 | 404 | 200 |
 
 El pedido 3 responde 404 porque `get_queryset` ya no lo contiene para Ana: DRF busca el id dentro del queryset filtrado y no lo encuentra. Responder 404 en lugar de 403 tampoco confirma que el pedido existe, así que un atacante no puede recorrer ids para saber cuántos pedidos hay.
+
+### Ejercicio 6 — Validación en el servidor
+
+- `Pedido` recibe `producto` y `cantidad` (migración `0002`).
+- `PedidoCrearSerializer`: `validate_cantidad` (1 a 20), `validate_producto` (activo y con stock), `validate` (cantidad ≤ stock y usuario con cliente). `estado` y `total` son de solo lectura; `create` calcula `total = producto.precio * cantidad` con el precio de la base de datos y descuenta el stock con `F()` dentro de `transaction.atomic()`.
+
+| Envío | Respuesta |
+|---|---|
+| `{"producto":2,"cantidad":0}` | 400 `La cantidad debe estar entre 1 y 20.` |
+| `{"producto":99,"cantidad":1}` | 400 `Clave primaria "99" inválida - objeto no existe.` |
+| `{"producto":5,"cantidad":1}` (inactivo) | 400 `El producto no está activo.` |
+| `{"producto":4,"cantidad":1}` (stock 0) | 400 `El producto no tiene stock.` |
+| `{"producto":3,"cantidad":15}` | 400 `Solo hay 10 unidades en stock.` |
+| `{"producto":2,"cantidad":2,"total":"0.10","estado":"PAGADO"}` | 201 con `total` 19.80 y `estado` PENDIENTE |
+
+Validar solo en React no basta: cualquiera puede saltarse la interfaz y enviar la petición con curl, Postman o la consola del navegador. React sirve para dar una respuesta rápida al usuario; la regla que protege el dinero y el stock tiene que estar en el servidor.
