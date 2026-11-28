@@ -177,3 +177,25 @@ Validar solo en React no basta: cualquiera puede saltarse la interfaz y enviar l
 | Ventas | Editar | 401 | 200 (propia) | 200 |
 | Ventas | Eliminar | 401 | 403 | 204 |
 | Ventas | Ver / editar venta de otro operador | — | 404 | — |
+
+### Ejercicio 12 — Validación y datos protegidos
+
+- `ProductoSerializer`: `validate_nombre` (mínimo 3 caracteres y sin repetir, sin importar mayúsculas), `validate_precio` (mayor que 0 y hasta S/ 5000) y `validate_stock` (hasta 10 000).
+- `PedidoPanelSerializer`: `validate_items` (al menos un producto, cantidades de 1 a 50, sin repetidos, producto activo y con stock), `validate_estado` (todo pedido nuevo inicia en PENDIENTE y luego solo sigue el flujo PENDIENTE → PAGADO → ENVIADO → ENTREGADO, o CANCELADO) y `validate_cliente` (no se cambia después de registrar).
+- `id`, `total`, `registrado_por` y `creado_en` son `read_only`: el total se calcula con el precio guardado en la base de datos, `registrado_por` sale de `request.user` (`perform_create`) y la fecha la pone el modelo. Los ítems se guardan en `DetallePedido` y el stock se descuenta con `F()` dentro de `transaction.atomic()`.
+- Pruebas: `bash pruebas/ej12_validaciones_panel.sh`.
+
+| Envío | Respuesta |
+|---|---|
+| Producto con precio 0 | 400 `precio` |
+| Producto con stock 50 000 | 400 `stock` |
+| Producto con nombre repetido (otro uso de mayúsculas) | 400 `nombre` |
+| Venta sin productos | 400 `items` |
+| Venta con cantidad 0 | 400 `items` |
+| Venta de un producto sin stock | 400 `items` |
+| Venta con `estado` ENTREGADO al crear | 400 `estado` |
+| Venta con `total: "1.00"` y `registrado_por: "admin_ut"` | 201 con total 339.70 y `registrado_por: operador_ut` |
+| PATCH de PENDIENTE a ENTREGADO | 400 `estado` |
+| PATCH cambiando el cliente | 400 `cliente` |
+
+Ninguna respuesta de login, perfil, ventas ni productos incluye `password` ni hashes: los serializers solo exponen `username`, `nombre` y `rol`.

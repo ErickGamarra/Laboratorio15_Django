@@ -19,7 +19,7 @@ fila "Crear    POST /productos/" $c1 $c2 "$c3"
 fila "Editar   PATCH /productos/$PID/" $(req PATCH /productos/$PID/ "" '{"stock":20}') $(req PATCH /productos/$PID/ $T_OP '{"stock":20}') $(req PATCH /productos/$PID/ $T_ADM '{"stock":20}')
 fila "Eliminar DELETE /productos/$PID/" $(req DELETE /productos/$PID/) $(req DELETE /productos/$PID/ $T_OP) $(req DELETE /productos/$PID/ $T_ADM)
 echo "---------------------------------- ventas (pedidos del panel) ----------------"
-VENTA='{"cliente":1,"estado":"PENDIENTE","total":"89.90"}'
+VENTA='{"cliente":1,"items":[{"producto":2,"cantidad":1}]}'
 fila "Listar   GET /ventas/" $(req GET /ventas/) $(req GET /ventas/ $T_OP) $(req GET /ventas/ $T_ADM)
 c1=$(req POST /ventas/ "" "$VENTA"); c3=$(req POST /ventas/ $T_ADM "$VENTA"); c2=$(req POST /ventas/ $T_OP "$VENTA"); VID=$(jq -r .id /tmp/ej11_resp.json)
 fila "Crear    POST /ventas/" $c1 $c2 $c3
