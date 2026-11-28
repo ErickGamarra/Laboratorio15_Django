@@ -121,3 +121,25 @@ Validar solo en React no basta: cualquiera puede saltarse la interfaz y enviar l
 
 - **W005 (`SECURE_HSTS_INCLUDE_SUBDOMAINS`)** y **W021 (`SECURE_HSTS_PRELOAD`)** no se activaron: obligan a que el dominio y todos sus subdominios usen HTTPS por mucho tiempo y la lista de precarga es difícil de revertir. En el laboratorio no hay dominio propio ni certificado, así que se dejan documentadas para producción.
 - La clave secreta y `.env` no están en el repositorio (`git check-ignore` y `git ls-files`). La clave `django-insecure-...` heredada del Laboratorio 14 ya no se usa: se generó una nueva con `get_random_secret_key()` que vive solo en `src/.env`.
+
+## Parte 2 — Panel administrativo de UrbanTrend (app `panel`)
+
+### Ejercicio 9 — Riesgos y controles del proyecto
+
+| Dato u operación | Amenaza | Pilar CID | Control que se aplica | Dónde |
+|---|---|---|---|---|
+| Contraseñas de los empleados del panel | Robo de la base de datos o del tráfico | Confidencialidad | `create_user` (hash PBKDF2), login con token y HTTPS en producción | Modelo `User`, `settings.py` |
+| Precio y stock de los productos | Un operador o un tercero cambia precios o stock desde la API | Integridad | Escritura de productos solo para el administrador; `validate_precio` y `validate_stock` | `ProductoViewSet`, serializer |
+| Borrado de productos y pedidos | Eliminación accidental o malintencionada de registros | Disponibilidad e integridad | `DELETE` solo para el administrador y `on_delete=PROTECT` en las relaciones | ViewSets, modelos |
+| Pedidos registrados en el panel (datos del cliente y montos) | Un operador consulta o edita pedidos que registró otro (IDOR) | Confidencialidad | `get_queryset` filtrado por `registrado_por=request.user` (el administrador ve todos) | `PedidoPanelViewSet` |
+| Total del pedido y usuario que lo registra | Se envía un total alterado o se suplanta a otro empleado | Integridad | `total` y `registrado_por` de solo lectura; el servidor los calcula con el precio de la BD y `request.user` | Serializer |
+| Textos libres (nombre de producto, nombre de cliente) | XSS con `<script>` guardado en la BD | Confidencialidad | React muestra el texto escapado; sin `dangerouslySetInnerHTML` | React |
+| Configuración (`SECRET_KEY`, `DEBUG`) | Filtración de la clave en GitHub o páginas de error con detalles | Confidencialidad | Variables de entorno, `.env` en `.gitignore`, `check --deploy` | `settings.py` |
+
+**Perfiles del panel (modelo `Empleado` con `rol`):**
+
+| Perfil | Productos y categorías | Pedidos del panel | Pantalla |
+|---|---|---|---|
+| Administrador | Listar, crear, editar y eliminar | Ve todos, registra, cambia estado y elimina | Panel completo con botones Eliminar y formulario de producto |
+| Operador | Solo listar | Ve y edita solo los pedidos que registró; registra pedidos; no elimina | Panel sin formulario de producto ni botones Eliminar |
+| Sin sesión | Sin acceso (401) | Sin acceso (401) | Login |
