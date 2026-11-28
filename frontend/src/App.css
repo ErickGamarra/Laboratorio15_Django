@@ -385,3 +385,54 @@
   background: #0f172a;
   color: #f8fafc;
 }
+
+/* Laboratorio 15: panel UrbanTrend */
+.contenedor.panel {
+  max-width: 1000px;
+}
+
+.panel-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.panel-tabs button {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel-tabs button.activo {
+  background: #0f172a;
+  color: #fff;
+}
+
+.panel-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.panel-form input,
+.panel-form select {
+  padding: 6px 8px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+}
+
+.panel-ok {
+  color: #15803d;
+  background: #dcfce7;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.tabla .acciones {
+  display: flex;
+  gap: 6px;
+}

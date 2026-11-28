@@ -199,3 +199,12 @@ Validar solo en React no basta: cualquiera puede saltarse la interfaz y enviar l
 | PATCH cambiando el cliente | 400 `cliente` |
 
 Ninguna respuesta de login, perfil, ventas ni productos incluye `password` ni hashes: los serializers solo exponen `username`, `nombre` y `rol`.
+
+### Ejercicio 13 — Login y rutas protegidas en React
+
+- `App.jsx`: la vista **Panel UrbanTrend** muestra `Login` (con `ruta="/panel/login/"`) mientras no hay token y `PanelUrbanTrend` cuando lo hay. El evento `sesion-expirada` de `api.js` (respuesta 401) devuelve al login.
+- `pages/PanelUrbanTrend.jsx`: pide `GET /api/panel/perfil/` para conocer el rol desde el servidor; botón **Cerrar sesión** que llama `POST /api/panel/logout/` (borra el token en Django) y luego borra el token de `localStorage` y el estado de React.
+- `components/panel/TablaProductos.jsx` y `TablaVentas.jsx`: el formulario de producto y los botones **Eliminar** solo se dibujan si `esAdmin`; el operador ve el catálogo en modo lectura y solo sus ventas.
+- En Network se ve `Authorization: Token …` en cada solicitud (token oculto en la captura).
+
+**Por qué ocultar el botón no basta:** React corre en el navegador del usuario y cualquiera puede cambiar el estado con las DevTools o enviar la petición directamente con curl. Esconder **Eliminar** solo mejora la interfaz; quien realmente lo impide es Django: `DELETE /api/productos/<id>/` con el token del operador responde 403 (Ejercicio 11), aunque el botón no exista en su pantalla.

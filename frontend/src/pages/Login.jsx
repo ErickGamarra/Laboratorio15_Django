@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api, { guardarToken } from '../api'
 
-function Login({ onLogin, titulo = 'Café Andino', aviso = null }) {
+function Login({ onLogin, titulo = 'Café Andino', aviso = null, ruta = '/login/' }) {
   const [usuario, setUsuario] = useState('')
   const [clave, setClave] = useState('')
   const [error, setError] = useState(null)
@@ -12,14 +12,15 @@ function Login({ onLogin, titulo = 'Café Andino', aviso = null }) {
     setError(null)
     setEnviando(true)
     try {
-      const { data } = await api.post('/login/', { username: usuario, password: clave })
+      const { data } = await api.post(ruta, { username: usuario, password: clave })
       guardarToken(data.token)
       setClave('')
-      onLogin(data.token)
+      onLogin(data)
     } catch (err) {
-      setError(err.response?.status === 400
-        ? 'Usuario o contraseña incorrectos.'
-        : 'No se pudo conectar con el servidor.')
+      const estado = err.response?.status
+      setError(estado === 400 ? 'Usuario o contraseña incorrectos.'
+        : estado === 403 ? (err.response.data.detail ?? 'Acceso denegado.')
+          : 'No se pudo conectar con el servidor.')
     } finally {
       setEnviando(false)
     }

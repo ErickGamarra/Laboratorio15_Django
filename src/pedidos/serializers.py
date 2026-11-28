@@ -6,7 +6,7 @@ from rest_framework import serializers
 
 from catalogo.models import Producto
 
-from .models import DetallePedido, Pedido
+from .models import Cliente, DetallePedido, Pedido
 
 # Cambios de estado permitidos en el panel
 TRANSICIONES = {
@@ -16,6 +16,12 @@ TRANSICIONES = {
     'ENTREGADO': set(),
     'CANCELADO': set(),
 }
+
+
+class ClienteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cliente
+        fields = ['id', 'nombre', 'correo']
 
 
 class ItemSerializer(serializers.Serializer):

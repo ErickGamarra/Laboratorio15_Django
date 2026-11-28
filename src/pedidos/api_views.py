@@ -8,7 +8,14 @@ from rest_framework.response import Response
 from catalogo.models import Producto
 from panel.permissions import EsAdministrador, EsEmpleado
 from .models import Cliente, Pedido, DetallePedido, Pago
-from .serializers import PedidoPanelSerializer
+from .serializers import ClienteSerializer, PedidoPanelSerializer
+
+
+class ClienteViewSet(viewsets.ReadOnlyModelViewSet):
+    """Clientes para el formulario de ventas del panel (solo lectura)."""
+    queryset = Cliente.objects.all().order_by('nombre')
+    serializer_class = ClienteSerializer
+    permission_classes = [EsEmpleado]
 
 
 class PedidoPanelViewSet(viewsets.ModelViewSet):
