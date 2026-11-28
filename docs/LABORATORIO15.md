@@ -22,3 +22,23 @@
 - **Vulnerabilidad:** la debilidad que permite el daño; la vista de pedidos devuelve cualquier pedido por su id sin revisar a quién pertenece.
 - **Riesgo:** la probabilidad de que la amenaza aproveche la vulnerabilidad y el impacto que tendría; se filtran nombres, direcciones y montos de otros clientes.
 - **Control:** la medida que reduce el riesgo; `get_queryset` filtra por el usuario autenticado y el pedido ajeno responde 404.
+
+### Ejercicio 2 — Contraseñas con hash
+
+Comandos ejecutados en `python manage.py shell`:
+
+```python
+from django.contrib.auth.models import User
+from django.contrib.auth.hashers import make_password, check_password
+u = User.objects.create_user(username='demo_hash', email='demo@cafeandino.pe', password='Andino#Cafe2026')
+u.password                                  # 'pbkdf2_sha256$1000000$<sal>$<hash>'
+u.check_password('Andino#Cafe2026')         # True
+h = make_password('Latte#Seguro26')
+check_password('Latte#Seguro26', h)         # True
+check_password('latte123', h)               # False
+make_password('Latte#Seguro26') == h        # False: cada hash usa una sal distinta
+```
+
+- **Cifrar** es reversible: con la clave se recupera el texto original (se usa para datos que se deben volver a leer, como el tráfico HTTPS).
+- **Aplicar un hash** es de una sola vía: no se puede volver a la contraseña; para verificarla se calcula otra vez el hash con la misma sal y se comparan.
+- Django guarda `algoritmo$iteraciones$sal$hash` (PBKDF2-SHA256 con 1 000 000 de iteraciones). Si la base de datos se filtra, el atacante no obtiene las claves en texto plano y la sal impide usar tablas precalculadas.
