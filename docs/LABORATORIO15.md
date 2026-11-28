@@ -208,3 +208,10 @@ Ninguna respuesta de login, perfil, ventas ni productos incluye `password` ni ha
 - En Network se ve `Authorization: Token …` en cada solicitud (token oculto en la captura).
 
 **Por qué ocultar el botón no basta:** React corre en el navegador del usuario y cualquiera puede cambiar el estado con las DevTools o enviar la petición directamente con curl. Esconder **Eliminar** solo mejora la interfaz; quien realmente lo impide es Django: `DELETE /api/productos/<id>/` con el token del operador responde 403 (Ejercicio 11), aunque el botón no exista en su pantalla.
+
+### Ejercicio 14 — Configuración segura, pruebas y publicación
+
+- `settings.py` con variables de entorno (Ejercicio 8); `DJANGO_DEBUG=False python manage.py check --deploy` deja 2 advertencias justificadas (W005 y W021).
+- `README.md` con la tabla de pruebas de seguridad: acceso sin token, datos de otro usuario, datos inválidos y alterados, texto con `<script>` (React lo muestra como texto), token revocado y respuestas sin contraseñas.
+- `python manage.py check` sin problemas, `npm run lint` con 0 advertencias y 0 errores, `npm run build` correcto.
+- `node_modules`, `dist`, `db.sqlite3` y `.env` no están en el repositorio.

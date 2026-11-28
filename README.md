@@ -1,150 +1,86 @@
-# Laboratorio 12 — Peticiones Ajax con ReactJS y Django REST Framework
+# Laboratorio 15 — Seguridad en una aplicación de comercio electrónico
 
 - **Curso:** Desarrollo de Aplicaciones Empresariales — Tecsup, 2026-II
-- **Integrantes:**
-  - Erick Arturo Gamarra Mundaca
-  - Jesús Enrique Rocha Bobadilla
-- **Repositorio:** https://github.com/Jesus-Rocha-B/Laboratorio12_Django
+- **Estudiante:** Erick Arturo Gamarra Mundaca
+- **Proyecto integrador:** UrbanTrend (tienda de ropa urbana) — panel administrativo propio con Django REST Framework y React
+- **Repositorio:** https://github.com/ErickGamarra/Laboratorio15_Django
 
----
+Este laboratorio continúa el Laboratorio 14 y protege la aplicación por capas: contraseñas con hash, login con token, permisos por perfil, validación en el servidor, login en React y configuración segura con variables de entorno.
 
-## Descripción del Proyecto
+## Estructura
 
-Este laboratorio conecta el front-end de React (desarrollado con Vite) con el backend de Django REST Framework de la Semana 8. Se reemplazan los datos estáticos por peticiones asíncronas HTTP (AJAX) utilizando **Axios** y hooks de React (**`useEffect`**, **`useState`**, **`useCallback`**), implementando el ciclo completo CRUD con validación de negocio y estados de carga y error.
+```
+src/                      Proyecto Django (config, catalogo, pedidos, panel, cafe, store, logistics, core)
+  cafe/                   Parte 1: API de práctica de Café Andino (Producto, Cliente, Pedido)
+  panel/                  Parte 2: Empleado (rol ADMIN/OPERADOR), permisos y login del panel
+  catalogo/, pedidos/     Entidad principal (Producto) y ventas del panel (Pedido + DetallePedido)
+  .env.example            Plantilla de variables de entorno (el .env real no se sube)
+frontend/                 React + Vite (Login.jsx, MisPedidos.jsx, PanelUrbanTrend.jsx, api.js)
+pruebas/                  Scripts con curl para las matrices de permisos y validaciones
+docs/LABORATORIO15.md     Desarrollo de los 14 ejercicios
+docs/capturas-lab15/      Capturas del laboratorio
+```
 
-La aplicación consta de dos secciones principales:
-1. **Parte 1 — Práctica (`frontend/src/practica/ListaPractica.jsx`):** Consumo del recurso simple `Prenda` (`/api/prendas/`) probando solicitudes GET con estados de carga/error, POST con validación 400 (`validate_precio`), DELETE (204) y PATCH (200), además de búsqueda con `?search=`.
-2. **Parte 2 — Panel de Insumos Textiles (`frontend/src/components/PanelMateriales.jsx`):** Gestión integral de la entidad `Material` del módulo `logistics` con listado dinámico, alta controlada (POST 201), edición (PATCH 200), eliminación con confirmación (DELETE 204 / 404), filtros combinados (`?search=` y `?categoria=`) y cancelación de peticiones con `AbortController`.
+## Cómo ejecutar
 
----
-
-## Cómo ejecutar el proyecto (Django y React en simultáneo)
-
-El proyecto requiere ejecutar dos terminales en paralelo:
-
-### Terminal 1 — Backend (Django en puerto 8000)
-
-```powershell
-# 1. Posicionarse en la carpeta src del backend
+```bash
+# Backend
 cd src
-
-# 2. Verificar o aplicar migraciones
+cp .env.example .env          # completar DJANGO_SECRET_KEY (get_random_secret_key)
+python -m venv ../.venv && source ../.venv/bin/activate   # Windows: ..\.venv\Scripts\Activate.ps1
+pip install -r ../requirements.txt
 python manage.py migrate
-
-# 3. Levantar el servidor de desarrollo en http://127.0.0.1:8000/
+python seed_catalogo.py && python seed_cafe.py
 python manage.py runserver
-```
 
-### Terminal 2 — Frontend (React + Vite en puerto 5173)
-
-```powershell
-# 1. Posicionarse en la carpeta frontend
+# Frontend (otra terminal)
 cd frontend
-
-# 2. Instalar dependencias (React, Vite, Axios)
 npm install
-
-# 3. Iniciar el servidor de desarrollo en http://localhost:5173/
-npm run dev
-
-# 4. Validar reglas de estilo y compilar para producción
-npm run lint    # oxlint: 0 advertencias, 0 errores
-npm run build   # vite build: genera compilado limpio
+npm run dev                   # http://localhost:5173
 ```
 
----
+Variables de entorno (en PowerShell: `$env:DJANGO_DEBUG="False"`):
 
-## Configuración de CORS en Django
+| Variable | Uso |
+|---|---|
+| `DJANGO_DEBUG` | `True` solo en desarrollo. Con `False` se activan `SECURE_SSL_REDIRECT`, cookies `Secure` y HSTS (3600 s). |
+| `DJANGO_SECRET_KEY` | Obligatoria cuando `DEBUG` es `False`. |
+| `DJANGO_ALLOWED_HOSTS` | Lista separada por comas (por defecto `127.0.0.1,localhost`). |
 
-Dado que el frontend corre en `http://localhost:5173` y el backend en `http://127.0.0.1:8000`, se configuró `django-cors-headers` para permitir que el navegador no bloquee las peticiones Ajax por la política del mismo origen (SOP):
+## Perfiles y endpoints del panel
 
-1. **Instalación:**
-   ```powershell
-   pip install django-cors-headers
-   ```
-2. **Registro en `settings.py`:**
-   ```python
-   INSTALLED_APPS = [
-       # ...
-       'corsheaders',
-       'rest_framework',
-       'store',
-       'logistics',
-   ]
+| Endpoint | Sin sesión | Operador | Administrador |
+|---|---|---|---|
+| `POST /api/panel/login/` | Devuelve token y rol (400 si la clave es incorrecta, 403 si no es empleado) | — | — |
+| `GET /api/panel/perfil/` · `POST /api/panel/logout/` | 401 | 200 / 204 | 200 / 204 |
+| `/api/productos/`, `/api/categorias/` | 401 | Solo lectura (escritura 403) | CRUD completo |
+| `/api/ventas/` | 401 | Lista, registra y edita solo sus ventas; eliminar 403 | Todas; puede eliminar |
+| `/api/clientes/` | 401 | Lectura | Lectura |
 
-   MIDDLEWARE = [
-       'corsheaders.middleware.CorsMiddleware',  # En la parte más alta
-       'django.middleware.security.SecurityMiddleware',
-       # ...
-   ]
+## Tabla de pruebas de seguridad
 
-   # Orígenes autorizados para peticiones Ajax
-   CORS_ALLOWED_ORIGINS = [
-       'http://localhost:5173',
-       'http://127.0.0.1:5173',
-   ]
-   ```
+| # | Prueba | Solicitud | Resultado esperado | Resultado obtenido |
+|---|---|---|---|---|
+| 1 | Acceso sin token | `GET /api/productos/` sin `Authorization` | 401 | 401 `Las credenciales de autenticación no se proveyeron.` |
+| 2 | Login con clave incorrecta | `POST /api/panel/login/` | 400 | 400 `No puede iniciar sesión con las credenciales proporcionadas.` |
+| 3 | Usuario que no es empleado | `POST /api/panel/login/` con `ana` | 403 | 403 `El usuario no pertenece al panel de UrbanTrend.` |
+| 4 | Operador crea, edita o elimina un producto | `POST/PATCH/DELETE /api/productos/` | 403 | 403 |
+| 5 | Operador elimina una venta | `DELETE /api/ventas/<id>/` | 403 | 403 |
+| 6 | Datos de otro usuario | `operador2_ut` pide `GET /api/ventas/<id de operador_ut>/` | 404 | 404 |
+| 7 | Datos inválidos | Producto con precio 0 / stock 50 000 / nombre repetido | 400 | 400 con el mensaje de cada regla |
+| 8 | Venta inválida | Sin ítems, cantidad 0 o producto sin stock | 400 | 400 |
+| 9 | Datos alterados | Venta con `"total": "1.00"` y `"registrado_por": "admin_ut"` | 201 con total y usuario del servidor | 201, total 339.70 y `registrado_por: operador_ut` |
+| 10 | Estado fuera de flujo | `PATCH` de PENDIENTE a ENTREGADO | 400 | 400 `No se puede pasar de PENDIENTE a ENTREGADO.` |
+| 11 | Texto con `<script>` | Producto `<script>alert('XSS')</script>Polo Script` | React lo muestra como texto, sin ejecutar | Se ve como texto en la tabla; no aparece ninguna alerta |
+| 12 | Token revocado | Cerrar sesión o borrar el token y recargar | 401 y vuelta al login | 401; React borra el token y muestra el login |
+| 13 | Contraseñas en respuestas | Login, perfil, ventas y productos | Sin `password` ni hashes | Ninguna respuesta los incluye |
+| 14 | Configuración | `DJANGO_DEBUG=False python manage.py check --deploy` | Solo advertencias justificadas | 2 (W005 y W021, HSTS de subdominios y preload: sin dominio propio en el laboratorio) |
 
----
+Scripts: `bash pruebas/ej05_permisos_cafe.sh`, `bash pruebas/ej11_permisos_panel.sh`, `bash pruebas/ej12_validaciones_panel.sh` (con el servidor en `127.0.0.1:8000`).
 
-## Endpoints de la API REST utilizados
+## Verificación
 
-| Recurso / Entidad | Método HTTP | Endpoint | Código de Estado | Descripción / Parámetros |
-| :--- | :---: | :--- | :---: | :--- |
-| **Prendas** (Práctica) | `GET` | `/api/prendas/` | `200 OK` | Lista de prendas. Soporta `?search=<texto>`. |
-| **Prendas** (Práctica) | `POST` | `/api/prendas/` | `201 Created` / `400 Bad Request` | Alta de prenda. Valida `precio > 0`. |
-| **Prendas** (Práctica) | `PATCH` | `/api/prendas/<id>/` | `200 OK` | Modificación parcial de stock. |
-| **Prendas** (Práctica) | `DELETE` | `/api/prendas/<id>/` | `204 No Content` | Eliminación de registro. |
-| **Materiales** (Panel) | `GET` | `/api/materiales/` | `200 OK` | Lista de insumos. Soporta `?search=` y `?categoria=`. |
-| **Materiales** (Panel) | `POST` | `/api/materiales/` | `201 Created` / `400 Bad Request` | Alta de insumo. Valida `precio_unitario > 0`. |
-| **Materiales** (Panel) | `PATCH` | `/api/materiales/<id>/` | `200 OK` | Edición de campos y reabastecimiento de stock. |
-| **Materiales** (Panel) | `DELETE` | `/api/materiales/<id>/` | `204 No Content` / `404 Not Found` | Eliminación con confirmación previa. |
-
----
-
-## Recorrido de una Petición HTTP (Arquitectura)
-
-```
-Usuario (interacción o carga de página)
-  └──> Componente React (useEffect / handleSubmit / onClick)
-         └──> Instancia Axios (api.get, api.post, api.patch, api.delete en src/api.js)
-                └──> Red HTTP (con encabezados CORS autorizados)
-                       └──> Django: URL -> Router -> ViewSet (SearchFilter / OrderingFilter)
-                              └──> Serializer (Validación validate_<campo> / Transformación JSON)
-                                     └──> Django ORM (QuerySet) -> Base de datos SQLite
-                                            └──> Response (Datos JSON + Código 200, 201, 204 o 400)
-                                                   └──> setState (Actualización inmutable con spread, map o filter)
-                                                          └──> React vuelve a dibujar la interfaz en el DOM
-```
-
----
-
-## Estructura del Proyecto
-
-```
-Laboratorio12_Django/
-├── frontend/
-│   ├── src/
-│   │   ├── api.js                   # Instancia centralizada de Axios (baseURL: http://127.0.0.1:8000/api)
-│   │   ├── practica/
-│   │   │   └── ListaPractica.jsx    # Parte 1: CRUD de prendas con GET, POST, PATCH, DELETE y búsqueda
-│   │   ├── components/
-│   │   │   ├── PanelMateriales.jsx  # Parte 2: Padre del panel de insumos textiles con API real
-│   │   │   ├── FormularioMaterial.jsx # Formulario controlado para alta (POST) y edición (PATCH)
-│   │   │   ├── ListadoMateriales.jsx  # Tabla de insumos con acciones
-│   │   │   ├── FilaMaterial.jsx     # Fila con botones Editar, Reponer y Eliminar (window.confirm)
-│   │   │   ├── FiltroMateriales.jsx # Buscador y filtro por categoría conectados a query params
-│   │   │   ├── ResumenMateriales.jsx# Estadísticas automáticas calculadas con datos de la API
-│   │   │   └── Notificacion.jsx     # Avisos temporizados con temporizador limpio
-│   │   ├── App.jsx                  # Navegación principal entre vistas
-│   │   └── App.css                  # Estilos visuales del sistema
-│   ├── package.json                 # Dependencias (incluye axios, react 19, vite)
-│   └── .gitignore                   # Excluye node_modules/ y dist/
-├── src/
-│   ├── config/                      # Configuración Django (settings.py con CORS, api_urls.py)
-│   ├── store/                       # Módulo tienda (PrendaViewSet, PrendaSerializer)
-│   ├── logistics/                   # Módulo logística (MaterialViewSet con filtrado ?categoria=)
-│   └── manage.py
-├── requirements.txt                 # Dependencias Python (incluye django-cors-headers)
-└── README.md
-```
+- `python manage.py check` → sin problemas.
+- `npm run lint` → 0 advertencias y 0 errores.
+- `npm run build` → compilación correcta.
+- `node_modules`, `dist`, `db.sqlite3` y `.env` están en `.gitignore` y no forman parte del repositorio.
