@@ -107,3 +107,17 @@ Validar solo en React no basta: cualquiera puede saltarse la interfaz y enviar l
 - Prueba del 401: se borró el token de `ana` en el shell y al recargar la API respondió 401 y React volvió al login con el aviso de sesión expirada.
 
 **Dónde se guarda el token:** en `localStorage` (clave `token`), para que la sesión sobreviva a una recarga de la página. El riesgo es que cualquier JavaScript que corra en el mismo origen puede leerlo: si la aplicación tuviera una falla XSS, el atacante podría robar el token y usar la API como el usuario hasta que se revoque. Se mitiga con React (escapa el texto), sin `dangerouslySetInnerHTML`, revocando el token al cerrar sesión o usando en producción una cookie `HttpOnly` y `Secure`, que JavaScript no puede leer.
+
+### Ejercicio 8 — Configuración segura y verificación
+
+- `settings.py` lee `DJANGO_DEBUG`, `DJANGO_SECRET_KEY` y `DJANGO_ALLOWED_HOSTS` con `os.environ` (y de `src/.env`, que está en `.gitignore`; se versiona solo `src/.env.example`). Sin `DJANGO_SECRET_KEY` y con `DEBUG=False`, Django no arranca (`ImproperlyConfigured`).
+- Con `DEBUG=False` se activan `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` y `SECURE_HSTS_SECONDS = 3600`.
+- En PowerShell: `$env:DJANGO_DEBUG="False"`; en la terminal de Linux: `export DJANGO_DEBUG=False`.
+
+| `check --deploy` | Advertencias |
+|---|---|
+| Antes (clave fija, `DEBUG=True`) | 6: W004, W008, W009, W012, W016, W018 |
+| Después (`DJANGO_DEBUG=False`) | 2: W005 y W021 |
+
+- **W005 (`SECURE_HSTS_INCLUDE_SUBDOMAINS`)** y **W021 (`SECURE_HSTS_PRELOAD`)** no se activaron: obligan a que el dominio y todos sus subdominios usen HTTPS por mucho tiempo y la lista de precarga es difícil de revertir. En el laboratorio no hay dominio propio ni certificado, así que se dejan documentadas para producción.
+- La clave secreta y `.env` no están en el repositorio (`git check-ignore` y `git ls-files`). La clave `django-insecure-...` heredada del Laboratorio 14 ya no se usa: se generó una nueva con `get_random_secret_key()` que vive solo en `src/.env`.

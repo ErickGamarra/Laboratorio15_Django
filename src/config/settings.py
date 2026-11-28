@@ -10,22 +10,33 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Carga src/.env (si existe) sin pisar las variables que ya definió la terminal
+ARCHIVO_ENV = BASE_DIR / '.env'
+if ARCHIVO_ENV.exists():
+    for linea in ARCHIVO_ENV.read_text(encoding='utf-8').splitlines():
+        linea = linea.strip()
+        if linea and not linea.startswith('#') and '=' in linea:
+            clave, valor = linea.split('=', 1)
+            os.environ.setdefault(clave.strip(), valor.strip())
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+# Seguridad: los valores salen de variables de entorno, nunca del código
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-a*f=7$cq%!x7dyt8hvjsv4tev%6&$m*wf=sy^1((43zu7&x!^g'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Defina la variable de entorno DJANGO_SECRET_KEY.')
+    SECRET_KEY = 'clave-solo-para-desarrollo-local'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()]
 
 
 # Application definition
@@ -148,3 +159,11 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
 }
+
+# Opciones de producción (HTTPS): solo cuando DEBUG es False
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
