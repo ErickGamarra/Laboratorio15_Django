@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from catalogo.models import Producto
 
@@ -43,6 +44,14 @@ class Pedido(models.Model):
         decimal_places=2,
         default=0.00,
         verbose_name="Total a pagar"
+    )
+    registrado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='pedidos_registrados',
+        verbose_name="Registrado por"
     )
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)

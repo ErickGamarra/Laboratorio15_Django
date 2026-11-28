@@ -158,3 +158,22 @@ Validar solo en React no basta: cualquiera puede saltarse la interfaz y enviar l
 | Login `ana` (cliente de la cafetería, no es empleado) | 403 |
 | `GET /api/panel/perfil/` con token | 200 |
 | `GET /api/panel/perfil/` sin token | 401 |
+
+### Ejercicio 11 — Permisos en los ViewSets del proyecto
+
+- `panel/permissions.py`: `EsEmpleado`, `EsAdministrador` y `LecturaEmpleadoEscrituraAdmin` (lectura para cualquier empleado, escritura solo para el administrador).
+- `ProductoViewSet` y `CategoriaViewSet` (`/api/productos/`, `/api/categorias/`): `permission_classes = [LecturaEmpleadoEscrituraAdmin]`.
+- `PedidoPanelViewSet` (`/api/ventas/`): `get_permissions` con `EsAdministrador` para `destroy` y `EsEmpleado` para el resto; `get_queryset` filtra por `registrado_por=request.user` salvo para el administrador; `perform_create` guarda `registrado_por=request.user`.
+- Pruebas: `bash pruebas/ej11_permisos_panel.sh`.
+
+| Recurso | Acción | Sin sesión | Operador | Administrador |
+|---|---|---|---|---|
+| Productos | Listar | 401 | 200 | 200 |
+| Productos | Crear | 401 | 403 | 201 |
+| Productos | Editar | 401 | 403 | 200 |
+| Productos | Eliminar | 401 | 403 | 204 |
+| Ventas | Listar | 401 | 200 (solo las suyas) | 200 (todas) |
+| Ventas | Crear | 401 | 201 | 201 |
+| Ventas | Editar | 401 | 200 (propia) | 200 |
+| Ventas | Eliminar | 401 | 403 | 204 |
+| Ventas | Ver / editar venta de otro operador | — | 404 | — |

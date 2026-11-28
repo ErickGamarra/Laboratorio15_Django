@@ -1,12 +1,37 @@
 from decimal import Decimal
 from django.db import transaction
 from django.db.models import F
-from rest_framework import status
+from rest_framework import status, viewsets
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from catalogo.models import Producto
+from panel.permissions import EsAdministrador, EsEmpleado
 from .models import Cliente, Pedido, DetallePedido, Pago
+from .serializers import PedidoPanelSerializer
+
+
+class PedidoPanelViewSet(viewsets.ModelViewSet):
+    """
+    Pedidos registrados desde el panel de UrbanTrend.
+    - Operador: lista, ve, registra y edita solo los pedidos que él registró.
+    - Administrador: ve todos y es el único que puede eliminar.
+    """
+    serializer_class = PedidoPanelSerializer
+
+    def get_permissions(self):
+        if self.action == 'destroy':
+            return [EsAdministrador()]
+        return [EsEmpleado()]
+
+    def get_queryset(self):
+        qs = Pedido.objects.select_related('cliente', 'registrado_por').order_by('-id')
+        if self.request.user.empleado.es_admin:
+            return qs
+        return qs.filter(registrado_por=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(registrado_por=self.request.user)
 
 @api_view(['POST'])
 def crear_pedido(request):
