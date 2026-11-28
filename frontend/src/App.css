@@ -1,0 +1,298 @@
+.contenedor {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  font-family: system-ui, sans-serif;
+  color: #1e293b;
+}
+
+.titulo {
+  border-bottom: 3px solid #0f172a;
+  padding-bottom: 8px;
+}
+
+.lista {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.tarjeta {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.etiqueta {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.etiqueta.agotado {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.etiqueta.alerta {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.vacio {
+  font-style: italic;
+  color: #64748b;
+}
+
+/* Semana 11: menú superior para cambiar de pantalla */
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  background: #0f172a;
+  font-family: system-ui, sans-serif;
+}
+
+.menu-marca {
+  color: #fff;
+  font-weight: 700;
+  margin-right: 16px;
+}
+
+.menu button {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.menu button.activo {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+
+/* Semana 11: tarjetas con botón a la derecha */
+.fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.boton {
+  background: #0f766e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton:disabled {
+  background: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.boton.secundario {
+  background: #fff;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+
+/* Semana 11: catálogo y carrito lado a lado */
+.contenedor:has(.dos-columnas) {
+  max-width: 1040px;
+}
+
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.carrito {
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 4px 16px 16px;
+}
+
+.carrito .tarjeta {
+  background: #fff;
+}
+
+.resumen {
+  border-top: 1px dashed #94a3b8;
+  padding-top: 10px;
+  margin-bottom: 0;
+  line-height: 1.6;
+}
+
+.buscador {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 20px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.aviso {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  background: #0f766e;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 0.2);
+  font-weight: 600;
+}
+
+/* Semana 11 — Parte 2: panel de insumos */
+.contenedor.panel {
+  max-width: 1040px;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.tabla th {
+  text-align: left;
+  background: #0f172a;
+  color: #fff;
+  padding: 8px 10px;
+  font-weight: 600;
+}
+
+.tabla td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+.tabla tbody tr:hover {
+  background: #f8fafc;
+}
+
+.tabla th:last-child,
+.acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.acciones .boton + .boton {
+  margin-left: 6px;
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: 2fr 1.4fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 16px 16px;
+  margin-bottom: 20px;
+}
+
+.formulario h2,
+.formulario .error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.formulario h2 {
+  font-size: 1.1rem;
+}
+
+.formulario label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.formulario input,
+.formulario select {
+  padding: 7px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+  min-width: 0;
+}
+
+.error {
+  background: #ffe4e6;
+  color: #be123c;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.resumen-panel {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.resumen-panel div {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #0f766e;
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: grid;
+  gap: 2px;
+}
+
+.resumen-panel span {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.resumen-panel strong {
+  font-size: 1.25rem;
+}
+
+.alerta-texto {
+  color: #be123c;
+}
+
+.filtro {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.filtro input,
+.filtro select {
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.filtro input {
+  flex: 1;
+}
