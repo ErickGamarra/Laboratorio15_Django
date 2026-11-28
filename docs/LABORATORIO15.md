@@ -63,3 +63,22 @@ make_password('Latte#Seguro26') == h        # False: cada hash usa una sal disti
 | `GET /api/cafe/productos/` con `Authorization: Token <token>` | 200 |
 
 Los tokens se guardan en la tabla `authtoken_token` (`key`, `created`, `user_id`), uno por usuario.
+
+### Ejercicio 5 — Permisos y datos propios
+
+- `ProductoViewSet.get_permissions`: `list` y `retrieve` con `AllowAny`; `create`, `update`, `partial_update` y `destroy` con `IsAdminUser`.
+- `PedidoViewSet` con `IsAuthenticated` y `get_queryset` filtrado por `cliente__usuario=request.user` (el administrador `is_staff` ve todos).
+- Pruebas: `bash pruebas/ej05_permisos_cafe.sh`.
+
+| Acción | Sin sesión | Cliente (ana) | Administrador |
+|---|---|---|---|
+| Listar productos | 200 | 200 | 200 |
+| Ver detalle de producto | 200 | 200 | 200 |
+| Crear producto | 401 | 403 | 201 |
+| Editar producto | 401 | 403 | 200 |
+| Eliminar producto | 401 | 403 | 204 |
+| Listar pedidos | 401 | 200 (solo 1 y 2) | 200 (1 a 4) |
+| Ver pedido propio (1) | 401 | 200 | 200 |
+| Ver pedido de otro cliente (3) | 401 | 404 | 200 |
+
+El pedido 3 responde 404 porque `get_queryset` ya no lo contiene para Ana: DRF busca el id dentro del queryset filtrado y no lo encuentra. Responder 404 en lugar de 403 tampoco confirma que el pedido existe, así que un atacante no puede recorrer ids para saber cuántos pedidos hay.
