@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'logistics',
     'catalogo',
     'pedidos',
+    'cafe',
 ]
 
 MIDDLEWARE = [

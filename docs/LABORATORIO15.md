@@ -42,3 +42,10 @@ make_password('Latte#Seguro26') == h        # False: cada hash usa una sal disti
 - **Cifrar** es reversible: con la clave se recupera el texto original (se usa para datos que se deben volver a leer, como el tráfico HTTPS).
 - **Aplicar un hash** es de una sola vía: no se puede volver a la contraseña; para verificarla se calcula otra vez el hash con la misma sal y se comparan.
 - Django guarda `algoritmo$iteraciones$sal$hash` (PBKDF2-SHA256 con 1 000 000 de iteraciones). Si la base de datos se filtra, el atacante no obtiene las claves en texto plano y la sal impide usar tablas precalculadas.
+
+### Ejercicio 3 — Clientes y pedidos con usuario
+
+- Se creó la app `cafe` con `Producto`, `Cliente` (`usuario` con `OneToOneField` a `User`) y `Pedido` (`cliente` con `ForeignKey` y `on_delete=models.PROTECT`, `fecha`, `estado` y `total`).
+- `python manage.py makemigrations cafe` y `python manage.py migrate cafe`.
+- En el shell se crearon los usuarios `ana` y `luis`, cada uno con su cliente y dos pedidos (ids 1-2 de Ana y 3-4 de Luis).
+- `authenticate` con la clave correcta devuelve el `User`; con una clave incorrecta devuelve `None`.
