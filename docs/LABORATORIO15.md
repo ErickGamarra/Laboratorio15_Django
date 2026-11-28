@@ -98,3 +98,12 @@ El pedido 3 responde 404 porque `get_queryset` ya no lo contiene para Ana: DRF b
 | `{"producto":2,"cantidad":2,"total":"0.10","estado":"PAGADO"}` | 201 con `total` 19.80 y `estado` PENDIENTE |
 
 Validar solo en React no basta: cualquiera puede saltarse la interfaz y enviar la petición con curl, Postman o la consola del navegador. React sirve para dar una respuesta rápida al usuario; la regla que protege el dinero y el stock tiene que estar en el servidor.
+
+### Ejercicio 7 — Login y token en React
+
+- `frontend/src/pages/Login.jsx`: formulario controlado de usuario y contraseña que hace `api.post('/login/')` y guarda el token.
+- `frontend/src/api.js`: interceptor de solicitud que agrega `Authorization: Token <token>`; interceptor de respuesta que, ante un 401, borra el token y emite el evento `sesion-expirada`, con el que `App.jsx` vuelve a mostrar el login.
+- `frontend/src/pages/MisPedidos.jsx`: `GET /api/cafe/pedidos/` con los pedidos del usuario y botón **Cerrar sesión**.
+- Prueba del 401: se borró el token de `ana` en el shell y al recargar la API respondió 401 y React volvió al login con el aviso de sesión expirada.
+
+**Dónde se guarda el token:** en `localStorage` (clave `token`), para que la sesión sobreviva a una recarga de la página. El riesgo es que cualquier JavaScript que corra en el mismo origen puede leerlo: si la aplicación tuviera una falla XSS, el atacante podría robar el token y usar la API como el usuario hasta que se revoque. Se mitiga con React (escapa el texto), sin `dangerouslySetInnerHTML`, revocando el token al cerrar sesión o usando en producción una cookie `HttpOnly` y `Secure`, que JavaScript no puede leer.

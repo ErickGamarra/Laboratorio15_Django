@@ -296,3 +296,92 @@
 .filtro input {
   flex: 1;
 }
+
+/* Laboratorio 15: login y sesión */
+.login {
+  max-width: 360px;
+  margin: 40px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.login label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.login input {
+  padding: 8px 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.login-sub {
+  margin: 0;
+  color: #64748b;
+}
+
+.login-error {
+  color: #be123c;
+  background: #ffe4e6;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.login-aviso {
+  color: #b45309;
+  background: #fef3c7;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.cabecera-sesion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cabecera-sesion .boton {
+  margin-left: 8px;
+}
+
+.cabecera-sesion .boton.secundario {
+  background: #475569;
+  color: #fff;
+  border: none;
+}
+
+.boton.peligro {
+  background: #be123c;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tabla th,
+.tabla td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tabla th {
+  background: #0f172a;
+  color: #f8fafc;
+}

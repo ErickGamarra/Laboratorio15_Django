@@ -1,12 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
+import { borrarToken, obtenerToken } from './api'
 import ProductosPage from './pages/ProductosPage'
+import Login from './pages/Login'
+import MisPedidos from './pages/MisPedidos'
 import ListaPractica from './practica/ListaPractica'
 import PanelMateriales from './components/PanelMateriales'
 import Lab10 from './Lab10'
 
 // Menú para navegar entre las vistas
 const vistas = [
+  { id: 'cafe', texto: 'Café Andino (Lab 15)' },
   { id: 'productos', texto: 'Catálogo de Productos (Lab 14)' },
   { id: 'practica', texto: 'Parte 1 · Práctica' },
   { id: 'panel', texto: 'Parte 2 · Panel de insumos' },
@@ -14,7 +18,30 @@ const vistas = [
 ]
 
 function App() {
-  const [vista, setVista] = useState('productos')
+  const [vista, setVista] = useState('cafe')
+  const [token, setToken] = useState(obtenerToken())
+  const [aviso, setAviso] = useState(null)
+
+  // api.js avisa con este evento cuando la API responde 401
+  useEffect(() => {
+    const alExpirar = () => {
+      setToken(null)
+      setAviso('La sesión expiró o el token no es válido. Inicie sesión nuevamente.')
+    }
+    window.addEventListener('sesion-expirada', alExpirar)
+    return () => window.removeEventListener('sesion-expirada', alExpirar)
+  }, [])
+
+  const iniciarSesion = (nuevoToken) => {
+    setAviso(null)
+    setToken(nuevoToken)
+  }
+
+  const cerrarSesion = () => {
+    borrarToken()
+    setToken(null)
+    setAviso(null)
+  }
 
   return (
     <>
@@ -31,6 +58,9 @@ function App() {
           </button>
         ))}
       </nav>
+      {vista === 'cafe' && (token
+        ? <MisPedidos onSalir={cerrarSesion} />
+        : <Login onLogin={iniciarSesion} aviso={aviso} />)}
       {vista === 'productos' && <ProductosPage />}
       {vista === 'practica' && <ListaPractica />}
       {vista === 'panel' && <PanelMateriales />}
