@@ -25,5 +25,6 @@ urlpatterns = [
     path('logistics/', include('logistics.urls')),
     path('api/login/', obtain_auth_token, name='api_login'),
     path('api/cafe/', include('cafe.urls')),
+    path('api/panel/', include('panel.urls')),
     path('api/', include('config.api_urls')),
 ]

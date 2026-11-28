@@ -143,3 +143,18 @@ Validar solo en React no basta: cualquiera puede saltarse la interfaz y enviar l
 | Administrador | Listar, crear, editar y eliminar | Ve todos, registra, cambia estado y elimina | Panel completo con botones Eliminar y formulario de producto |
 | Operador | Solo listar | Ve y edita solo los pedidos que registró; registra pedidos; no elimina | Panel sin formulario de producto ni botones Eliminar |
 | Sin sesión | Sin acceso (401) | Sin acceso (401) | Login |
+
+### Ejercicio 10 — Usuarios y login del proyecto
+
+- App `panel` con el modelo `Empleado` (`usuario` OneToOne a `User`, `nombre`, `dni`, `rol` ADMIN/OPERADOR).
+- Usuarios creados con `create_user` (contraseña con hash PBKDF2): `admin_ut` (Administrador), `operador_ut` y `operador2_ut` (Operador).
+- `rest_framework.authtoken`, `TokenAuthentication` e `IsAuthenticated` por defecto ya quedaron configurados en el Ejercicio 4 (mismo proyecto). Para el panel se registró `POST /api/panel/login/` (`PanelLoginView`, hereda de `ObtainAuthToken`), que además rechaza a quien no es empleado, y `GET /api/panel/perfil/`.
+
+| Solicitud | Código |
+|---|---|
+| Login `admin_ut` con clave correcta | 200, token y `rol: ADMIN` |
+| Login `operador_ut` con clave correcta | 200, token y `rol: OPERADOR` |
+| Login `operador_ut` con clave incorrecta | 400 |
+| Login `ana` (cliente de la cafetería, no es empleado) | 403 |
+| `GET /api/panel/perfil/` con token | 200 |
+| `GET /api/panel/perfil/` sin token | 401 |
