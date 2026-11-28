@@ -49,3 +49,17 @@ make_password('Latte#Seguro26') == h        # False: cada hash usa una sal disti
 - `python manage.py makemigrations cafe` y `python manage.py migrate cafe`.
 - En el shell se crearon los usuarios `ana` y `luis`, cada uno con su cliente y dos pedidos (ids 1-2 de Ana y 3-4 de Luis).
 - `authenticate` con la clave correcta devuelve el `User`; con una clave incorrecta devuelve `None`.
+
+### Ejercicio 4 — Login con token en la API
+
+- `rest_framework.authtoken` en `INSTALLED_APPS` y `python manage.py migrate authtoken`.
+- `config/urls.py`: `path('api/login/', obtain_auth_token)`; `REST_FRAMEWORK` con `TokenAuthentication` e `IsAuthenticated` por defecto.
+
+| Solicitud | Código |
+|---|---|
+| `POST /api/login/` con `ana` / clave correcta | 200 y `{"token": "..."}` |
+| `POST /api/login/` con clave incorrecta | 400 `non_field_errors` |
+| `GET /api/cafe/productos/` sin cabecera | 401 y `WWW-Authenticate: Token` |
+| `GET /api/cafe/productos/` con `Authorization: Token <token>` | 200 |
+
+Los tokens se guardan en la tabla `authtoken_token` (`key`, `created`, `user_id`), uno por usuario.

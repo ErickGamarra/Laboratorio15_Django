@@ -16,11 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from rest_framework.authtoken.views import obtain_auth_token
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     path('ropa/', include('store.urls')),
     path('logistics/', include('logistics.urls')),
+    path('api/login/', obtain_auth_token, name='api_login'),
+    path('api/cafe/', include('cafe.urls')),
     path('api/', include('config.api_urls')),
 ]
